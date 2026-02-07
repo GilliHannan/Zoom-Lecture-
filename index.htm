@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="he">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>הרשמה להרצאה - העמותה לחקר תופעות אוויריות לא-מזוהות</title>
+  <style>
+    body { font-family: Arial, sans-serif; direction: rtl; padding: 20px; background:#f7f7f7; }
+    .card { max-width:600px; margin:0 auto; background:#fff; padding:20px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+    label { display:block; margin-top:12px; font-weight:600; }
+    input[type="text"], input[type="email"], input[type="tel"] { width:100%; padding:10px; margin-top:6px; box-sizing:border-box; border:1px solid #ccc; border-radius:4px; }
+    .row { display:flex; gap:10px; }
+    .actions { margin-top:18px; display:flex; gap:10px; }
+    button { padding:10px 16px; border:none; border-radius:6px; cursor:pointer; }
+    .btn-primary { background:#0078d4; color:#fff; }
+    .btn-secondary { background:#e1e1e1; }
+    .note { margin-top:12px; color:#555; font-size:0.95em; }
+    .error { color:#b00020; margin-top:8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>הרשמה להרצאה בזום — עמותת חקר תופעות אוויריות לא מזוהות</h2>
+
+    <form id="regForm">
+      <label>שם פרטי</label>
+      <input type="text" id="firstName" name="firstName" required />
+
+      <label>שם משפחה</label>
+      <input type="text" id="lastName" name="lastName" required />
+
+      <label>טלפון</label>
+      <input type="tel" id="phone" name="phone" required />
+
+      <label>אימייל</label>
+      <input type="email" id="email" name="email" required />
+
+      <div class="note">לא נאספים פרטי כרטיס באתר. לאחר רישום תועברו לדף סליקה חיצוני.</div>
+
+      <div class="actions">
+        <button type="button" id="payBtn" class="btn-primary">לשלם ולהשלים הרשמה</button>
+        <button type="button" id="saveBtn" class="btn-secondary">רק לשמור פרטי הרשמה (ללא תשלום)</button>
+      </div>
+
+      <div id="msg" class="note"></div>
+      <div id="err" class="error"></div>
+    </form>
+  </div>
+
+  <script>
+    // הכניסו כאן את ה-URL של דף הסליקה שלכם
+    const PAYMENT_URL = "https://your-payment-link.example.com";
+
+    const regForm = document.getElementById('regForm');
+    const payBtn = document.getElementById('payBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const msg = document.getElementById('msg');
+    const err = document.getElementById('err');
+
+    function getFormData() {
+      return {
+        firstName: document.getElementById('firstName').value.trim(),
+        lastName: document.getElementById('lastName').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        timestamp: new Date().toISOString()
+      };
+    }
+
+    async function postRegistration(data) {
+      err.textContent = "";
+      msg.textContent = "שולח פרטי הרשמה...";
+      try {
+        const res = await fetch('/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) {
+          const text = await res.text();
+          throw new Error(text || 'שגיאה בשרת');
+        }
+        const json = await res.json();
+        msg.textContent = "הפרטים נשמרו בהצלחה.";
+        return json;
+      } catch (e) {
+        err.textContent = "שגיאה בשליחת הפרטים: " + e.message;
+        msg.textContent = "";
+        throw e;
+      }
+    }
+
+    payBtn.addEventListener('click', async () => {
+      const data = getFormData();
+      if (!data.firstName || !data.lastName || !data.phone || !data.email) {
+        err.textContent = "אנא מלא/י את כל השדות.";
+        return;
+      }
+      try {
+        // שמירת פרטי המשתמש אצלכם לפני הסליקה
+        awai
